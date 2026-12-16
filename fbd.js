@@ -4,6 +4,9 @@ let myHeight=500;
 let centerX = myWidth/2;
 let centerY = myHeight/2;
 
+let totalX=0;
+let totalY=0;
+
 // initiate scaling variables
 let scaling = 1;
 let scaleAdjust = 1.3;
@@ -12,6 +15,8 @@ let useNet = 0;
 // initiate arrays holding input and display vector values
 const forces=[0, 0, 0, 0, 0, 0];
 const forceVis=[0, 0, 0, 0, 0, 0];
+const forceStart=[0, Math.PI*0.5, Math.PI*1.5, Math.PI, 0, 0];
+const forceLabels=["ᴀ", "ᵍ", "ɴ", "ᶠ", "ᴛ", "ₛₚ"];
 
 /**
  * Creates and redraws canvas when window is resized
@@ -233,7 +238,7 @@ function findNetForce() {
     let Tx = forces[4][0]*Math.cos(forces[4][1]);
     let Sx = forces[5][0]*Math.cos(forces[5][1]);
     // find net x force
-    let totalX = Ax+Gx+Nx+Fx+Tx+Sx;
+    totalX = Ax+Gx+Nx+Fx+Tx+Sx;
     
     // get y component values
     let Ay = forces[0][0]*Math.sin(forces[0][1]);
@@ -243,7 +248,7 @@ function findNetForce() {
     let Ty = forces[4][0]*Math.sin(forces[4][1]);
     let Sy = forces[5][0]*Math.sin(forces[5][1]);
     /// find net y force
-    let totalY = Ay+Gy+Ny+Fy+Ty+Sy;
+    totalY = Ay+Gy+Ny+Fy+Ty+Sy;
 
     // calculates magnitude of net force
     let netForce = Math.sqrt(totalX*totalX + totalY*totalY)
@@ -295,6 +300,80 @@ function showNetForce(netForce, theta) {
     fill(20, 0, 200);
     angleLine(netForce/scaling, theta, "ɴᴇᴛ");
     stroke(0, 0, 0);
+
+    let start = 0;
+    if (myRound(totalX, 3)==0){
+        posX = "";
+    }
+    else if (totalX<0 ){
+        posX = "←";
+        start = Math.PI;
+        //arc(centerX, centerY, netForce/scaling, netForce/scaling, -theta, 0);
+    }
+    //console.log(theta + " " + totalX);
+    
+    if (totalY<0) {
+        posY = "↓";
+        //arc(centerX, centerY, netForce/scaling, netForce/scaling, start, -theta);
+    }
+    else if (myRound(totalY, 3)==0){
+        
+        posY = "";
+    }
+    let size = netForce/scaling;
+    fill(75, 100, 255, 60);
+    stroke(20, 0, 200);
+    if (totalX>0 && totalY>0) {
+        arc(centerX, centerY, netForce/scaling, netForce/scaling, -theta, 0);
+        
+        if (theta != 0 && netForce!=0) {
+            let radian = (theta)/2;
+            let display = Math.abs(theta*180/Math.PI);
+            text(myRound(display, 0), centerX+(size*0.7)* Math.cos(radian)-5, centerY-+(size*0.7)* Math.sin(radian)+5);
+        }
+    }
+    else if (totalX<0 && totalY<0){
+        arc(centerX, centerY, netForce/scaling, netForce/scaling, -theta, Math.PI);
+
+        if (theta != 0 && netForce!=0) {
+            let radian = (theta+Math.PI)/2;
+            let display = Math.abs(theta*180/Math.PI-180);
+            text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
+        }
+    }
+    else if (totalX>0) {
+        arc(centerX, centerY, netForce/scaling, netForce/scaling, 0, -theta);
+        if (theta != 0 && netForce!=0) {
+            let radian = (theta)/2;
+            let display = Math.abs(theta*180/Math.PI);
+            text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
+        }
+    }
+    else {
+        arc(centerX, centerY, netForce/scaling, netForce/scaling, Math.PI, -theta);
+        if (theta != 0 && netForce!=0) {
+            let radian = (theta+Math.PI)/2;
+            let display = Math.abs(theta*180/Math.PI-180);
+            text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
+        }
+    }
+    /*
+    if (forces[i][1] < forceStart[i]){
+        
+        
+    }
+    else if (forces[i][1] > forceStart[i]) {
+        arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
+    }
+
+    if (forces[i][1] != forceStart[i] && forces[i][0]!=0) {
+        let radian = (forceStart[i]+forces[i][1])/2;
+        let display = Math.abs(forces[i][1]*180/Math.PI);
+        console.log(display);
+        text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
+
+    }
+        */
 }
 
 /**
@@ -315,13 +394,68 @@ function drawLines(forces) {
     drawBackground();
     
     // draws force vectors
-    angleLine(forces[0][0], forces[0][1], "ᴀ");
-    angleLine(forces[1][0], forces[1][1], "ᵍ");
-    angleLine(forces[2][0], forces[2][1], "ɴ");
-    angleLine(forces[3][0], forces[3][1], "ᶠ");
-    angleLine(forces[4][0], forces[4][1], "ᴛ");
-    angleLine(forces[5][0], forces[5][1], "ₛₚ");
+    for (i=0; i<forces.length; i++){
+        fill(0);
+        angleLine(forces[i][0], forces[i][1], forceLabels[i]);
+        noFill();
 
+        let size = forces[i][0]*0.3;
+        if (i==0 || i==4 || i==5 || i==3) {
+            if (forces[i][1] < forceStart[i]){
+                arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
+                
+            }
+            else if (forces[i][1] > forceStart[i]) {
+                arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
+            }
+
+            if (forces[i][1] != forceStart[i] && forces[i][0]!=0) {
+                let radian = (forceStart[i]+forces[i][1])/2;
+                let display = Math.abs(forces[i][1]*180/Math.PI);
+                //console.log(display);
+                text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
+
+            }
+            
+            
+            //console.log(forces[i][1]);
+        }
+        else if (i==1){
+            //console.log(forces[i][1] + " " + Math.PI/2);
+            if (forces[i][1] < -forceStart[i]){
+                arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
+            }
+            else if (forces[i][1] > -forceStart[i]) {
+                arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
+            }
+            if (forces[i][1] != -forceStart[i] && forces[i][0]!=0) {
+                let radian = (-forceStart[i]+forces[i][1])/2;
+                let display = Math.abs(forces[i][1]*180/Math.PI+90);
+                //console.log(display);
+                text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
+
+            }
+        }
+        else if (i==2) {
+            
+            if (forces[i][1] < forceStart[i]-Math.PI){
+                arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
+            }
+            else if (forces[i][1] > forceStart[i]-Math.PI) {
+                arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
+            }
+            if (forces[i][1] != forceStart[i]-Math.PI && forces[i][0]!=0) {
+                let radian = (forceStart[i]+forces[i][1])/2-Math.PI/2;
+                let display = Math.abs(forces[i][1]*180/Math.PI-90);
+                //console.log(display);
+                text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
+
+            }
+        }
+        
+
+            
+    }
     // draws circle representing center of mass of object in free body diagram
     fill(0);
     circle(myWidth/2, myWidth/2, 3);
@@ -379,6 +513,8 @@ function angleLine(length, radian, str) {
     if (length!= 0) {
         text('F'+str, centerX+(length+15)* Math.cos(radian)-5, centerY-+(length+15)* Math.sin(radian)+5);
     }
+    stroke(0);
+    
     
 }
 
