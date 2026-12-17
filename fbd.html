@@ -90,6 +90,11 @@
                 <label id="netForce"></label>
                     
             </div>
+            <div>
+                <input type="checkbox" class="check" id="checkAngle" value="no">
+                <label>Show Angles</label>
+                    
+            </div>
 
             <div>
                 <input type="radio" id="radioM" class="radio" name="ma" onchange="showRadio()">Mass: </input> 
@@ -213,6 +218,13 @@
             }
             else {
                 iframe.contentWindow.toUseNet(0);
+            }
+            
+            if (document.getElementById('checkAngle').checked){
+                iframe.contentWindow.showAngles(true);
+            }
+            else {
+                iframe.contentWindow.showAngles(false);
             }
 
             // output net force

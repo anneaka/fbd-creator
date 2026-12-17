@@ -12,6 +12,8 @@ let scaling = 1;
 let scaleAdjust = 1.3;
 let useNet = 0;
 
+let showAngle = false;
+
 // initiate arrays holding input and display vector values
 const forces=[0, 0, 0, 0, 0, 0];
 const forceVis=[0, 0, 0, 0, 0, 0];
@@ -320,60 +322,47 @@ function showNetForce(netForce, theta) {
         
         posY = "";
     }
-    let size = netForce/scaling;
-    fill(75, 100, 255, 60);
-    stroke(20, 0, 200);
-    if (totalX>0 && totalY>0) {
-        arc(centerX, centerY, netForce/scaling, netForce/scaling, -theta, 0);
-        
-        if (theta != 0 && netForce!=0) {
-            let radian = (theta)/2;
-            let display = Math.abs(theta*180/Math.PI);
-            text(myRound(display, 0), centerX+(size*0.7)* Math.cos(radian)-5, centerY-+(size*0.7)* Math.sin(radian)+5);
-        }
-    }
-    else if (totalX<0 && totalY<0){
-        arc(centerX, centerY, netForce/scaling, netForce/scaling, -theta, Math.PI);
 
-        if (theta != 0 && netForce!=0) {
-            let radian = (theta+Math.PI)/2;
-            let display = Math.abs(theta*180/Math.PI-180);
-            text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
+    if (showAngle == true) {
+        let size = netForce/scaling;
+        fill(75, 100, 255, 60);
+        stroke(20, 0, 200);
+        if (totalX>0 && totalY>0) {
+            arc(centerX, centerY, netForce/scaling, netForce/scaling, -theta, 0);
+            
+            if (theta != 0 && netForce!=0) {
+                let radian = (theta)/2;
+                let display = Math.abs(theta*180/Math.PI);
+                text(myRound(display, 0), centerX+(size*0.7)* Math.cos(radian)-5, centerY-+(size*0.7)* Math.sin(radian)+5);
+            }
         }
-    }
-    else if (totalX>0) {
-        arc(centerX, centerY, netForce/scaling, netForce/scaling, 0, -theta);
-        if (theta != 0 && netForce!=0) {
-            let radian = (theta)/2;
-            let display = Math.abs(theta*180/Math.PI);
-            text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
-        }
-    }
-    else {
-        arc(centerX, centerY, netForce/scaling, netForce/scaling, Math.PI, -theta);
-        if (theta != 0 && netForce!=0) {
-            let radian = (theta+Math.PI)/2;
-            let display = Math.abs(theta*180/Math.PI-180);
-            text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
-        }
-    }
-    /*
-    if (forces[i][1] < forceStart[i]){
-        
-        
-    }
-    else if (forces[i][1] > forceStart[i]) {
-        arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
-    }
+        else if (totalX<0 && totalY<0){
+            arc(centerX, centerY, netForce/scaling, netForce/scaling, -theta, Math.PI);
 
-    if (forces[i][1] != forceStart[i] && forces[i][0]!=0) {
-        let radian = (forceStart[i]+forces[i][1])/2;
-        let display = Math.abs(forces[i][1]*180/Math.PI);
-        console.log(display);
-        text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
-
+            if (theta != 0 && netForce!=0) {
+                let radian = (theta+Math.PI)/2;
+                let display = Math.abs(theta*180/Math.PI-180);
+                text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
+            }
+        }
+        else if (totalX>0) {
+            arc(centerX, centerY, netForce/scaling, netForce/scaling, 0, -theta);
+            if (theta != 0 && netForce!=0) {
+                let radian = (theta)/2;
+                let display = Math.abs(theta*180/Math.PI);
+                text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
+            }
+        }
+        else {
+            arc(centerX, centerY, netForce/scaling, netForce/scaling, Math.PI, -theta);
+            if (theta != 0 && netForce!=0) {
+                let radian = (theta+Math.PI)/2;
+                let display = Math.abs(theta*180/Math.PI-180);
+                text(myRound(display, 0), centerX+(size*0.6)* Math.cos(radian)-5, centerY-+(size*0.6)* Math.sin(radian)+5);
+            }
+        }
     }
-        */
+    
 }
 
 /**
@@ -398,60 +387,79 @@ function drawLines(forces) {
         fill(0);
         angleLine(forces[i][0], forces[i][1], forceLabels[i]);
         noFill();
+        if (showAngle == true){
+            let size = forces[i][0]*0.3;
+            if (i==0 || i==4 || i==5 ) {
+                if (forces[i][1] < forceStart[i]){
+                    arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
+                    
+                }
+                else if (forces[i][1] > forceStart[i]) {
+                    arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
+                }
 
-        let size = forces[i][0]*0.3;
-        if (i==0 || i==4 || i==5 || i==3) {
-            if (forces[i][1] < forceStart[i]){
-                arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
+                if (forces[i][1] != forceStart[i] && forces[i][0]!=0) {
+                    let radian = (forceStart[i]+forces[i][1])/2;
+                    let display = Math.abs(forces[i][1]*180/Math.PI);
+                    //console.log(display);
+                    text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
+
+                }
                 
+                
+                //console.log(forces[i][1]);
             }
-            else if (forces[i][1] > forceStart[i]) {
-                arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
-            }
+            else if (i==1){
+                //console.log(forces[i][1] + " " + Math.PI/2);
+                if (forces[i][1] < -forceStart[i]){
+                    arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
+                }
+                else if (forces[i][1] > -forceStart[i]) {
+                    arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
+                }
+                if (forces[i][1] != -forceStart[i] && forces[i][0]!=0) {
+                    let radian = (-forceStart[i]+forces[i][1])/2;
+                    let display = Math.abs(forces[i][1]*180/Math.PI+90);
+                    //console.log(display);
+                    text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
 
-            if (forces[i][1] != forceStart[i] && forces[i][0]!=0) {
-                let radian = (forceStart[i]+forces[i][1])/2;
-                let display = Math.abs(forces[i][1]*180/Math.PI);
-                //console.log(display);
-                text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
-
+                }
             }
-            
-            
-            //console.log(forces[i][1]);
+            else if (i==2) {
+                
+                if (forces[i][1] < forceStart[i]-Math.PI){
+                    arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
+                }
+                else if (forces[i][1] > forceStart[i]-Math.PI) {
+                    arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
+                }
+                if (forces[i][1] != forceStart[i]-Math.PI && forces[i][0]!=0) {
+                    let radian = (forceStart[i]+forces[i][1])/2-Math.PI/2;
+                    let display = Math.abs(forces[i][1]*180/Math.PI-90);
+                    //console.log(display);
+                    text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
+
+                }
+            }
+            else if ( i==3){
+                if (forces[i][1] < forceStart[i]){
+                    arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
+                    
+                }
+                else if (forces[i][1] > forceStart[i]) {
+                    arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
+                }
+
+                if (forces[i][1] != forceStart[i] && forces[i][0]!=0) {
+                    let radian = (forceStart[i]+forces[i][1])/2;
+                    let display = Math.abs(forces[i][1]*180/Math.PI-180);
+                    //console.log(display);
+                    text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
+
+                }
+            }
         }
-        else if (i==1){
-            //console.log(forces[i][1] + " " + Math.PI/2);
-            if (forces[i][1] < -forceStart[i]){
-                arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
-            }
-            else if (forces[i][1] > -forceStart[i]) {
-                arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
-            }
-            if (forces[i][1] != -forceStart[i] && forces[i][0]!=0) {
-                let radian = (-forceStart[i]+forces[i][1])/2;
-                let display = Math.abs(forces[i][1]*180/Math.PI+90);
-                //console.log(display);
-                text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
-
-            }
-        }
-        else if (i==2) {
-            
-            if (forces[i][1] < forceStart[i]-Math.PI){
-                arc(centerX, centerY, size, size, forceStart[i], -forces[i][1]);
-            }
-            else if (forces[i][1] > forceStart[i]-Math.PI) {
-                arc(centerX, centerY, size, size, -forces[i][1], forceStart[i] );
-            }
-            if (forces[i][1] != forceStart[i]-Math.PI && forces[i][0]!=0) {
-                let radian = (forceStart[i]+forces[i][1])/2-Math.PI/2;
-                let display = Math.abs(forces[i][1]*180/Math.PI-90);
-                //console.log(display);
-                text(myRound(display, 2), centerX+(size*0.8)* Math.cos(radian)-5, centerY-+(size*0.8)* Math.sin(radian)+5);
-
-            }
-        }
+        
         
 
             
@@ -520,4 +528,9 @@ function angleLine(length, radian, str) {
 
 function toUseNet(value) {
     useNet = value;
+}
+
+
+function showAngles(state) {
+    showAngle = state;
 }
